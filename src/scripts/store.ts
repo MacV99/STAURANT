@@ -14,7 +14,7 @@ export function getRatingBadgeHTML(score: number | null): string {
 
 /** Promedio ponderado (bayesiano) para ORDENAR platos de un mismo restaurante:
  *  un plato con pocos votos se acerca a la nota normal del restaurante hasta
- *  juntar suficientes. "Suficientes" = votos típicos (mediana, mín. 1) de los
+ *  juntar suficientes. "Suficientes" = votos típicos (mediana, mín. 5) de los
  *  platos de ESE restaurante; nota normal = promedio de todas sus notas.
  *  Solo ordena: la nota que se muestra sigue siendo la real. */
 export function makeWeightedScorer(
@@ -27,7 +27,7 @@ export function makeWeightedScorer(
   const sorted = rated.map((s) => s.votes).sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-  const m = Math.max(1, median);
+  const m = Math.max(5, median);
   return (avg, votes) => (votes * avg + m * mean) / (votes + m);
 }
 
