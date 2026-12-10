@@ -13,22 +13,22 @@ export function getRatingBadgeHTML(score: number | null): string {
 }
 
 /** Promedio ponderado (bayesiano) para ORDENAR platos de un mismo restaurante:
- *  un plato con pocos votos se acerca a la nota normal del restaurante hasta
- *  juntar suficientes. "Suficientes" = votos típicos (mediana, mín. 5) de los
- *  platos de ESE restaurante; nota normal = promedio de todas sus notas.
+ *  un plato con pocos votos se acerca a una nota fija (7) hasta juntar
+ *  suficientes. "Suficientes" = votos típicos (mediana, mín. 5) de los
+ *  platos de ESE restaurante. La nota fija no es el promedio del restaurante:
+ *  donde casi todos ponen 10, un solo 10 le ganaría a un plato muy votado.
  *  Solo ordena: la nota que se muestra sigue siendo la real. */
 export function makeWeightedScorer(
   stats: Array<{ avg: number; votes: number }>,
 ): (avg: number, votes: number) => number {
   const rated = stats.filter((s) => s.votes > 0);
-  const totalVotes = rated.reduce((n, s) => n + s.votes, 0);
-  if (totalVotes === 0) return (avg) => avg;
-  const mean = rated.reduce((n, s) => n + s.avg * s.votes, 0) / totalVotes;
+  if (rated.length === 0) return (avg) => avg;
+  const base = 7;
   const sorted = rated.map((s) => s.votes).sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   const m = Math.max(5, median);
-  return (avg, votes) => (votes * avg + m * mean) / (votes + m);
+  return (avg, votes) => (votes * avg + m * base) / (votes + m);
 }
 
 /** Nombre de plato para LISTAS: abrevia palabras muy obvias solo si el nombre
